@@ -1,6 +1,8 @@
 # rate-agent
 
-Agentic exchange-rate alerter, controlled in plain language by email or GitHub issue. Watches a list of currency pairs, checks them 3x/day, and emails once when a threshold is crossed. Runs entirely on GitHub Actions at no cost (free tiers of currencyapi.net, the Gemini API, and Actions).
+![Rate Agent: Command, Interpret, Validate, Alert](assets/app-rate-icon.png)
+
+Agentic exchange-rate alerter, controlled in plain language by email or GitHub issue. Watches a list of currency pairs, checks them 3x/day, and emails once when a threshold is crossed. Runs entirely on GitHub Actions.
 
 Adding a watch is one sentence, from either channel:
 
