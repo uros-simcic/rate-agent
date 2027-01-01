@@ -34,12 +34,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      ENGINE_SHA: '346d765266157ba6c1861a6b2ec54f9057b3874b'
     steps:
       # Your instance: config.json + state.json
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Validate engine revision
-        env:
-          ENGINE_SHA: ${{ vars.RATE_AGENT_ENGINE_SHA }}
         run: |
           if [[ ! "$ENGINE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Missing or invalid engine revision"
@@ -48,12 +48,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: uros-simcic/rate-agent
-          ref: ${{ vars.RATE_AGENT_ENGINE_SHA }}
+          ref: ${{ env.ENGINE_SHA }}
           path: engine
           persist-credentials: false
       - name: Verify checked-out engine
-        env:
-          ENGINE_SHA: ${{ vars.RATE_AGENT_ENGINE_SHA }}
         run: |
           test "$(git -C engine rev-parse HEAD)" = "$ENGINE_SHA"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
