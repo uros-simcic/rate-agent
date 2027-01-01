@@ -43,8 +43,8 @@ Command text (an email body, an issue title+body) is treated as **untrusted inpu
 Three scheduled/triggered workflows, all sharing one `state.json`/`config.json`:
 
 - **check** (3x/day) — fetches every configured pair's rate, compares against its threshold(s), and emails once per crossing. currencyapi.net's free plan has a **fixed base currency** and rejects any `base=` parameter outright — even for a plain fiat pair, not just crypto — so `check.py` fetches all ~166 rates once per run (no `base=`) and computes every pair as a cross rate through that fixed base. This is actually more efficient than fetching once per watch.
-- **mail-agent** (hourly) — polls the agent's mailbox for command emails, gates each one on sender + subject keyword + DKIM (a spoofed From header alone is not enough — DKIM is the strong gate), and runs anything that passes through the same parse → validate → apply → reply pipeline.
-- **issue-agent** (on issue open) — same pipeline, triggered by opening an issue on the private instance repo instead of sending an email. Only the repo owner can open an issue on a private repo at all, and the workflow checks that explicitly too.
+- **mail-agent** (hourly) — polls the agent's mailbox for command emails, gates each one on one exact sender mailbox, the secret subject keyword and aligned DKIM and DMARC passes reported by the receiving Gmail server, and runs anything that passes through the same parse → validate → apply → reply pipeline.
+- **issue-agent** (on issue open) — same pipeline, triggered by opening an issue on the private instance repo instead of sending an email. The workflow runs only for issues opened by the repository owner.
 
 Every watch that crosses a threshold gets an alert with a sparkline of its recent history (`▁▂▃▄▅▆▇█`, min-max normalized). Optionally, if a watch has RSS `feeds` configured and the move clears a per-watch threshold (default 2%), one more Gemini call turns recent headlines into two plain-text "likely drivers" sentences appended to the alert — still just display text, never anything that decides whether to alert.
 
@@ -62,7 +62,7 @@ This repo is the **engine**: public, code only, no config, no state, no secrets.
 
 1. Create a private repo (e.g. `rate-agent-run`).
 2. Copy `config.example.json` into it as `config.json` and add your watches.
-3. Copy the files from `templates/workflows/` into the instance's `.github/workflows/`. They check out this engine at run time; point `repository:` at your own fork if you'd rather pin a specific commit.
+3. Copy the files from `templates/workflows/` into the instance's `.github/workflows/`. Each workflow pins the same reviewed engine commit in its `ENGINE_SHA` job setting. Before running, all three check that the revision is a full 40-character lowercase SHA and matches the checkout. To upgrade or roll back, review the target commit and change all three pins together in one signed, verified commit. Watch changes need no pin update.
 4. Get keys: a free key from [currencyapi.net](https://currencyapi.net) and a Gemini API key from [Google AI Studio](https://aistudio.google.com). Use a **new** Gemini key, not one shared with another project — a leak in one place shouldn't force rotating both.
 5. Set up a **dedicated Gmail account for the agent** — separate from your own. Enable IMAP on it (Settings → Forwarding and POP/IMAP) and generate an app password **for that account**. This is the mailbox the agent logs into and polls; you send commands *to* it from your personal address.
 6. Add the instance's Actions secrets. Getting the two accounts the right way round is the one thing worth double-checking — reversed, the agent polls your own mailbox, sees only its own sent copies, and appears to do nothing:

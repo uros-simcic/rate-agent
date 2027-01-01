@@ -5,6 +5,7 @@ appears as a command sender (see agent_email.py's gates)."""
 
 import os
 import smtplib
+import ssl
 from email.mime.text import MIMEText
 
 
@@ -22,6 +23,8 @@ def send_email(subject, body):
     msg["To"] = mail_to
 
     recipients = [addr.strip() for addr in mail_to.split(",") if addr.strip()]
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    with smtplib.SMTP_SSL(
+        "smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=30
+    ) as server:
         server.login(mail_user, mail_pass)
         server.sendmail(mail_user, recipients, msg.as_string())
